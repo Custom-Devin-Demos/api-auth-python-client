@@ -11,7 +11,7 @@ import json
 
 
 class AuthClient:
-    def __init__(self, user_name):
+    def __init__(self, user_name: str) -> None:
         self.user_name = user_name
         self.audience = 'enterprise_api'
         self.issuer = 'api-client@zoominfo.com'
@@ -19,7 +19,7 @@ class AuthClient:
         self.expiry_time_in_seconds = 300
         self.hashing_algorithm = 'RS256'
 
-    def user_name_pwd_authentication(self, password):
+    def user_name_pwd_authentication(self, password: str) -> str:
         headers = {'Accept': "application/json", 'user-agent': ""}
         request_body = {'username': self.user_name, 'password': password}
         response = requests.post(self.authenticate_url, headers=headers, data=request_body)
@@ -28,10 +28,10 @@ class AuthClient:
             return response.raise_for_status()
         return self._extract_jwt_from_text(response.text)
 
-    def pki_authentication(self, client_id, private_key):
+    def pki_authentication(self, client_id: str, private_key: str) -> str:
         return self._post_and_get_jwt(client_id, private_key)
 
-    def _post_and_get_jwt(self, client_id, private_key):
+    def _post_and_get_jwt(self, client_id: str, private_key: str) -> str:
         client_jwt = self._get_client_jwt(client_id, private_key)
         headers = {'Authorization': f"Bearer {client_jwt}", 'Accept': "application/json", 'user-agent': ""}
         response = requests.post(self.authenticate_url, headers=headers)
@@ -40,7 +40,7 @@ class AuthClient:
             return response.raise_for_status()
         return self._extract_jwt_from_text(response.text)
 
-    def _get_client_jwt(self, client_id, private_key):
+    def _get_client_jwt(self, client_id: str, private_key: str) -> str:
         current_time = datetime.utcnow()
         claims = {
             'aud': self.audience,
@@ -54,6 +54,6 @@ class AuthClient:
         # `PyJWT` switched to returning a string in v2.0.0
         return encoded_jwt.decode("utf-8") if isinstance(encoded_jwt, bytes) else encoded_jwt
 
-    def _extract_jwt_from_text(self, text_input):
+    def _extract_jwt_from_text(self, text_input: str) -> str:
         json_response = json.loads(text_input)
         return json_response["jwt"]
